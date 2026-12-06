@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akıllı Çalış</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust">
+    <a class="marka" href="index.html">Akıllı Çalış</a>
+    <nav class="menu">
+      <a href="index.html">Ana sayfa</a>
+      <a class="aktif" href="pomodoro.html">Pomodoro</a>
+      <a href="isik.html">Işık Ekranı</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Pomodoro</h1>
+    <p class="giris">Odaklan, dinlen, tekrarla. Süreleri ve zil sesini yandaki ayarlardan değiştirebilirsin.</p>
+
+    <div class="arac-sayfa">
+      <section>
+        <div class="sekmeler" id="sekmeler">
+          <button class="aktif" onclick="modDegistir('odak')">Odaklan</button>
+          <button onclick="modDegistir('kisa')">Kısa mola</button>
+          <button onclick="modDegistir('uzun')">Uzun mola</button>
+        </div>
+
+        <div class="halka">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="zemin" cx="50" cy="50" r="45"/>
+            <circle class="ilerleme" id="ilerleme" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="sure" id="sayac">25:00</div>
+        </div>
+
+        <p class="mesaj" id="mesaj" aria-live="polite">Hazır olduğunda başlat.</p>
+        <div class="satir">
+          <button class="dugme" id="btnBaslat" onclick="baslatDurdur()">Başlat</button>
+          <button class="dugme ikincil" onclick="sifirla()">Sıfırla</button>
+        </div>
+        <p class="sayac-bilgi">Bugün tamamlanan pomodoro: <b id="tamamlanan">0</b></p>
+      </section>
+
+      <details class="ayar" open>
+        <summary>Ayarlar</summary>
+        <label for="gOdak">Odaklan (dakika)
+          <input type="number" id="gOdak" min="0.1" max="180" step="any" onchange="ayarlariUygula()">
+        </label>
+        <label for="gKisa">Kısa mola (dakika)
+          <input type="number" id="gKisa" min="0.1" max="180" step="any" onchange="ayarlariUygula()">
+        </label>
+        <label for="gUzun">Uzun mola (dakika)
+          <input type="number" id="gUzun" min="0.1" max="180" step="any" onchange="ayarlariUygula()">
+        </label>
+        <label for="zilKutusu">Bitince zil çal
+          <input type="checkbox" id="zilKutusu" onchange="ayarlariUygula()">
+        </label>
+        <div class="satir">
+          <button class="dugme ikincil" onclick="zilDene()">Zili dene</button>
+          <button class="dugme ikincil" onclick="sayaciSifirla()">Sayacı sıfırla</button>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <footer class="alt">© 2026 Shef Company. Tüm hakları saklıdır.</footer>
+
+  <script>
+    const dakikalar = { odak: 25, kisa: 5, uzun: 15 };
+    const modlar = ["odak", "kisa", "uzun"];
+    const CEVRE = 2 * Math.PI * 45;
+    let mod = "odak", kalan = 0, bitis = 0, zamanlayici = null;
+    let calisiyor = false, zilAcik = true, tamamlanan = 0, ses = null;
+
+    function el(id) { return document.getElementById(id); }
+    function sure(m) { return Math.round(dakikalar[m] * 60); }
+    function bugun() { return new Date().toLocaleDateString("tr-TR"); }
+
+    // Ekranı çizer: süre yazısı, sekme başlığı ve halka
+    function ciz() {
+      const yazi = String(Math.floor(kalan / 60)).padStart(2, "0") + ":" + String(kalan % 60).padStart(2, "0");
+      el("sayac").textContent = yazi;
+      document.title = yazi + " - Pomodoro";
+      el("ilerleme").style.strokeDashoffset = CEVRE * (1 - kalan / sure(mod));
+    }
+
+    // Seçili sekmeyi işaretler, moladayken renk yeşile döner
+    function modIsaretle() {
+      const dugmeler = document.querySelectorAll("#sekmeler button");
+      for (let i = 0; i < dugmeler.length; i++) {
+        dugmeler[i].classList.toggle("aktif", modlar[i] === mod);
+      }
+      document.body.classList.toggle("mola", mod !== "odak");
+    }
+
+    // ---------- Kaydetme ve yükleme (localStorage) ----------
+    function kaydet() {
+      try {
+        localStorage.setItem("pomodoroAyarlar", JSON.stringify({
+          odak: dakikalar.odak, kisa: dakikalar.kisa, uzun: dakikalar.uzun, zil: zilAcik
+        }));
+        localStorage.setItem("pomodoroSayac", JSON.stringify({ tarih: bugun(), sayi: tamamlanan }));
+      } catch (hata) {
+        console.log("Kaydedilemedi:", hata);
+      }
+    }
+
+    function yukle() {
+      try {
+        const a = localStorage.getItem("pomodoroAyarlar");
+        if (a !== null) {
+          const ayar = JSON.parse(a);
+          dakikalar.odak = Number(ayar.odak) || 25;
+          dakikalar.kisa = Number(ayar.kisa) || 5;
+          dakikalar.uzun = Number(ayar.uzun) || 15;
+          zilAcik = ayar.zil !== false;
+        }
+        const s = localStorage.getItem("pomodoroSayac");
+        if (s !== null) {
+          const kayit = JSON.parse(s);
+          if (kayit.tarih === bugun()) { tamamlanan = Number(kayit.sayi) || 0; }
+        }
+      } catch (hata) {
+        console.log("Yüklenemedi:", hata);
+      }
+    }
+
+    // ---------- Ayarlar ----------
+    function oku(id, eski) {
+      const kutu = el(id);
+      const n = Number(kutu.value);
+      if (kutu.value === "" || isNaN(n)) { return eski; }
+      return Math.min(Math.max(n, 0.1), 180);
+    }
+
+    function doldur() {
+      el("gOdak").value = dakikalar.odak;
+      el("gKisa").value = dakikalar.kisa;
+      el("gUzun").value = dakikalar.uzun;
+      el("zilKutusu").checked = zilAcik;
+      el("tamamlanan").textContent = tamamlanan;
+    }
+
+    function ayarlariUygula() {
+      dakikalar.odak = oku("gOdak", dakikalar.odak);
+      dakikalar.kisa = oku("gKisa", dakikalar.kisa);
+      dakikalar.uzun = oku("gUzun", dakikalar.uzun);
+      zilAcik = el("zilKutusu").checked;
+      doldur();
+      if (!calisiyor) {
+        kalan = sure(mod);
+        el("btnBaslat").textContent = "Başlat";
+        el("mesaj").textContent = "Hazır olduğunda başlat.";
+        ciz();
+      }
+      kaydet();
+    }
+
+    function sayaciSifirla() {
+      tamamlanan = 0;
+      el("tamamlanan").textContent = 0;
+      kaydet();
+    }
+
+    // ---------- Zil sesi ----------
+    function sesHazirla() {
+      if (ses === null) { ses = new (window.AudioContext || window.webkitAudioContext)(); }
+      if (ses.state === "suspended") { ses.resume(); }
+    }
+
+    function zilCal() {
+      if (ses === null) { return; }
+      const simdi = ses.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const t = simdi + i * 0.8;
+        const osilator = ses.createOscillator();
+        const seviye = ses.createGain();
+        osilator.type = "sine";
+        osilator.frequency.value = 880;
+        seviye.gain.setValueAtTime(0.0001, t);
+        seviye.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
+        seviye.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+        osilator.connect(seviye);
+        seviye.connect(ses.destination);
+        osilator.start(t);
+        osilator.stop(t + 1.3);
+      }
+    }
+
+    function zilDene() { sesHazirla(); zilCal(); }
+
+    // ---------- Sayaç ----------
+    function baslatDurdur() {
+      if (calisiyor) { durdur(); } else { baslat(); }
+    }
+
+    function baslat() {
+      sesHazirla();
+      if (kalan <= 0) { kalan = sure(mod); }
+      bitis = Date.now() + kalan * 1000;
+      calisiyor = true;
+      el("btnBaslat").textContent = "Duraklat";
+      el("mesaj").textContent = mod === "odak" ? "Odaklan!" : "Mola zamanı.";
+      zamanlayici = setInterval(tikTak, 1000);
+    }
+
+    function durdur() {
+      clearInterval(zamanlayici);
+      calisiyor = false;
+      el("btnBaslat").textContent = "Devam";
+      el("mesaj").textContent = "Duraklatıldı.";
+    }
+
+    function tikTak() {
+      kalan = Math.max(0, Math.ceil((bitis - Date.now()) / 1000));
+      ciz();
+      if (kalan === 0) { bitir(); }
+    }
+
+    function bitir() {
+      clearInterval(zamanlayici);
+      calisiyor = false;
+      el("btnBaslat").textContent = "Başlat";
+      if (mod === "odak") {
+        tamamlanan = tamamlanan + 1;
+        el("tamamlanan").textContent = tamamlanan;
+        el("mesaj").textContent = "Süre doldu. Mola vermeyi dene.";
+        kaydet();
+      } else {
+        el("mesaj").textContent = "Mola bitti. Hazırsan odaklan.";
+      }
+      if (zilAcik) { zilCal(); }
+    }
+
+    function sifirla() {
+      clearInterval(zamanlayici);
+      calisiyor = false;
+      kalan = sure(mod);
+      el("btnBaslat").textContent = "Başlat";
+      el("mesaj").textContent = "Hazır olduğunda başlat.";
+      ciz();
+    }
+
+    function modDegistir(yeni) {
+      mod = yeni;
+      modIsaretle();
+      sifirla();
+    }
+
+    // ---------- Sayfa açılınca ----------
+    yukle();
+    doldur();
+    kalan = sure(mod);
+    el("ilerleme").style.strokeDasharray = CEVRE;
+    modIsaretle();
+    ciz();
+  </script>
+</body>
+</html>

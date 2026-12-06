@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akıllı Çalış</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust">
+    <a class="marka" href="index.html">Akıllı Çalış</a>
+    <nav class="menu">
+      <a class="aktif" href="index.html">Ana sayfa</a>
+      <a href="pomodoro.html">Pomodoro</a>
+      <a href="isik.html">Işık Ekranı</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Çalışma masan hazır.</h1>
+    <p class="giris">Odaklanmak için bir sayaç, ışık gerektiğinde bir ekran lambası. İkisi de ücretsiz, hesap gerektirmez.</p>
+
+    <section class="araclar">
+      <a class="arac" href="pomodoro.html">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#d9ddd8" stroke-width="8"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#e23b2e" stroke-width="8" stroke-linecap="round" stroke-dasharray="185 264" transform="rotate(-90 50 50)"/>
+          <text x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="#14181b">25:00</text>
+        </svg>
+        <div>
+          <h2>Pomodoro</h2>
+          <p>25 dakika odaklan, 5 dakika dinlen. Süreleri ayarla, bitince zil çalsın.</p>
+        </div>
+      </a>
+
+      <a class="arac" href="isik.html">
+        <div class="seritler" aria-hidden="true">
+          <i style="background:#ffffff"></i>
+          <i style="background:#ffd9a0"></i>
+          <i style="background:#4da6ff"></i>
+          <i style="background:#5cd68a"></i>
+          <i style="background:#ff5c5c"></i>
+        </div>
+        <div>
+          <h2>Işık Ekranı</h2>
+          <p>Ekranı tek renk yap, ışık olarak kullan.</p>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="alt">© 2026 Shef Company. Tüm hakları saklıdır.</footer>
+</body>
+</html>

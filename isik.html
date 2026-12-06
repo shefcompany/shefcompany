@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akıllı Çalış</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="ust">
+    <a class="marka" href="index.html">Akıllı Çalış</a>
+    <nav class="menu">
+      <a href="index.html">Ana sayfa</a>
+      <a href="pomodoro.html">Pomodoro</a>
+      <a class="aktif" href="isik.html">Işık Ekranı</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Işık Ekranı</h1>
+    <p class="giris">Bir renk seç, tam ekran yap. Çıkmak için Esc tuşuna bas.</p>
+
+    <div class="renkler">
+      <button style="background:#ffffff" onclick="renkDegistir('#ffffff')" aria-label="Beyaz"></button>
+      <button style="background:#ffd9a0" onclick="renkDegistir('#ffd9a0')" aria-label="Sıcak sarı"></button>
+      <button style="background:#4da6ff" onclick="renkDegistir('#4da6ff')" aria-label="Mavi"></button>
+      <button style="background:#5cd68a" onclick="renkDegistir('#5cd68a')" aria-label="Yeşil"></button>
+      <button style="background:#ff5c5c" onclick="renkDegistir('#ff5c5c')" aria-label="Kırmızı"></button>
+      <input type="color" value="#ffffff" oninput="renkDegistir(this.value)" aria-label="Kendi rengini seç">
+    </div>
+
+    <div id="isikAlani"></div>
+    <button class="dugme" onclick="tamEkranYap()">Tam ekran yap</button>
+  </main>
+
+  <footer class="alt">© 2026 Shef Company. Tüm hakları saklıdır.</footer>
+
+  <script>
+    const isikAlani = document.getElementById("isikAlani");
+
+    function renkDegistir(renk) {
+      isikAlani.style.backgroundColor = renk;
+    }
+
+    function tamEkranYap() {
+      if (isikAlani.requestFullscreen) {
+        isikAlani.requestFullscreen();
+      }
+    }
+
+    renkDegistir("#ffffff");
+  </script>
+</body>
+</html>
